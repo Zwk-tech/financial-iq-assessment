@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财商指数测评 | Financial Intelligence Quotient Assessment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #202124;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 48px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .progress-container {
+            margin-bottom: 40px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e8eaed;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-text {
+            color: #5f6368;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .question-section {
+            display: none;
+        }
+
+        .question-section.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .question-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        .question-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #202124;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e8eaed;
+            border-radius: 12px;
+            padding: 20px 24px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f5f6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #dadce0;
+            border-radius: 50%;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .option.selected .option-radio {
+            border-color: #667eea;
+        }
+
+        .option.selected .option-radio::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .option-text {
+            font-size: 16px;
+            color: #202124;
+            line-height: 1.5;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #5f6368;
+            border: 1px solid #dadce0;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            border-color: #667eea;
+        }
+
+        .result-section {
+            display: none;
+            text-align: center;
+        }
+
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 40px auto;
+            position: relative;
+        }
+
+        .score-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 56px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-label {
+            font-size: 18px;
+            color: #5f6368;
+            margin-top: -20px;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 12px 32px;
+            border-radius: 24px;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .result-description {
+            font-size: 16px;
+            color: #5f6368;
+            line-height: 1.8;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .dimensions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .dimension-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: left;
+        }
+
+        .dimension-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #202124;
+            margin-bottom: 12px;
+        }
+
+        .dimension-score {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .dimension-bar {
+            width: 100%;
+            height: 6px;
+            background: #e8eaed;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .dimension-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 封面页样式 */
+        .cover-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .cover-content {
+            text-align: center;
+            max-width: 800px;
+            animation: coverFadeIn 1s ease-out;
+        }
+
+        .cover-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            animation: floatAnimation 3s ease-in-out infinite;
+        }
+
+        .cover-icon svg {
+            width: 60px;
+            height: 60px;
+        }
+
+        .cover-title {
+            font-size: 56px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .cover-subtitle {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 48px;
+            font-weight: 400;
+        }
+
+        .cover-description {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cover-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            color: white;
+            text-align: left;
+            margin-bottom: 24px;
+        }
+
+        .cover-feature {
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .cover-feature-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .cover-feature-text {
+            font-size: 15px;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .cover-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            color: white;
+            margin-top: 32px;
+        }
+
+        .cover-stat {
+            text-align: center;
+        }
+
+        .cover-stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .cover-stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .cover-start-btn {
+            background: white;
+            color: #667eea;
+            padding: 18px 48px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            font-family: inherit;
+        }
+
+        .cover-start-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .cover-footer {
+            margin-top: 40px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        @keyframes coverFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatAnimation {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .quiz-container {
+            display: none;
+        }
+
+        .quiz-container.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 32px 24px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .question-title {
+                font-size: 20px;
+            }
+
+            .dimensions {
+                grid-template-columns: 1fr;
+            }
+
+            .cover-title {
+                font-size: 36px;
+            }
+
+            .cover-subtitle {
+                font-size: 18px;
+            }
+
+            .cover-stats {
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .cover-features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 封面页 -->
+    <div class="cover-page" id="coverPage">
+        <div class="cover-content">
+            <div class="cover-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#iconGradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="url(#iconGradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="url(#iconGradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="iconGradient" x1="2" y1="2" x2="22" y2="22">
+                            <stop offset="0%" style="stop-color:#667eea"/>
+                            <stop offset="100%" style="stop-color:#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <h1 class="cover-title">财商指数测评</h1>
+            <p class="cover-subtitle">Financial Intelligence Quotient Assessment</p>
+
+            <div class="cover-description">
+                <div class="cover-features">
+                    <div class="cover-feature">
+                        <svg class="cover-feature-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 11L12 14L22 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M21 12V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="cover-feature-text">
+                            <strong>12维度评估</strong><br>全面分析您的财务认知水平
+                        </div>
+                    </div>
+                    <div class="cover-feature">
+                        <svg class="cover-feature-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2"/>
+                            <path d="M12 6V12L16 14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <div class="cover-feature-text">
+                            <strong>3分钟</strong><br>快速了解您的财商现状
+                        </div>
+                    </div>
+                    <div class="cover-feature">
+                        <svg class="cover-feature-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="cover-feature-text">
+                            <strong>专业报告</strong><br>获取个性化的改进建议
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cover-stats">
+                    <div class="cover-stat">
+                        <span class="cover-stat-number">12</span>
+                        <span class="cover-stat-label">专业维度</span>
+                    </div>
+                    <div class="cover-stat">
+                        <span class="cover-stat-number">6</span>
+                        <span class="cover-stat-label">等级认证</span>
+                    </div>
+                    <div class="cover-stat">
+                        <span class="cover-stat-number">100</span>
+                        <span class="cover-stat-label">综合评分</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="cover-start-btn" onclick="startQuiz()">开始测评 Start Assessment</button>
+
+            <div class="cover-footer">
+                科学评估 · 专业分析 · 精准建议
+            </div>
+        </div>
+    </div>
+
+    <!-- 测评主体 -->
+    <div class="quiz-container" id="quizContainer">
+    <div class="container">
+        <div class="header">
+            <h1>财商指数测评</h1>
+            <p class="subtitle">Financial Intelligence Quotient Assessment</p>
+        </div>
+
+        <div class="card">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text"><span id="currentQuestion">0</span> / <span id="totalQuestions">0</span></div>
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <div class="result-section" id="resultSection">
+                <h2 style="font-size: 28px; margin-bottom: 20px; color: #202124;">您的财商评估报告</h2>
+                <p style="color: #5f6368; margin-bottom: 30px;">Financial Intelligence Assessment Report</p>
+
+                <div class="score-circle">
+                    <svg width="200" height="200">
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="#e8eaed" stroke-width="12"/>
+                        <circle id="scoreCircle" cx="100" cy="100" r="90" fill="none" stroke="url(#gradient)" stroke-width="12"
+                                stroke-dasharray="565.48" stroke-dashoffset="565.48" transform="rotate(-90 100 100)"
+                                style="transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="score-value" id="scoreValue">0</div>
+                </div>
+                <div class="score-label">综合财商指数 Overall FIQ Score</div>
+
+                <div class="level-badge" id="levelBadge"></div>
+
+                <div class="result-description" id="resultDescription"></div>
+
+                <div class="dimensions" id="dimensionsContainer"></div>
+
+                <div class="button-container" style="margin-top: 40px;">
+                    <button class="btn btn-primary" onclick="location.reload()">重新测评 Retake Assessment</button>
+                </div>
+            </div>
+
+            <div class="button-container" id="navigationButtons">
+                <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()">上一题</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>下一题</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        function startQuiz() {
+            document.getElementById('coverPage').style.display = 'none';
+            document.getElementById('quizContainer').classList.add('active');
+        }
+
+        const questions = [
+            {
+                category: "财务知识 Financial Knowledge",
+                dimension: "financial_knowledge",
+                question: "您对资产配置（Asset Allocation）理论的理解程度如何？",
+                options: [
+                    { text: "完全不了解，不知道什么是资产配置", score: 1 },
+                    { text: "听说过这个概念，但不清楚具体含义", score: 2 },
+                    { text: "了解基本概念，知道需要分散投资", score: 3 },
+                    { text: "能够理解不同资产类别的风险收益特征", score: 4 },
+                    { text: "能够根据个人情况制定科学的资产配置策略", score: 5 }
+                ]
+            },
+            {
+                category: "投资决策 Investment Decision",
+                dimension: "investment_decision",
+                question: "在面对市场波动时，您通常会如何应对？",
+                options: [
+                    { text: "恐慌性抛售，及时止损", score: 1 },
+                    { text: "频繁查看账户，情绪焦虑但不知如何操作", score: 2 },
+                    { text: "保持观望，等待市场明确信号", score: 3 },
+                    { text: "根据既定策略进行调整，保持理性", score: 4 },
+                    { text: "将波动视为机会，逆向思考并采取行动", score: 5 }
+                ]
+            },
+            {
+                category: "风险管理 Risk Management",
+                dimension: "risk_management",
+                question: "您对风险收益比（Risk-Return Ratio）的认知水平如何？",
+                options: [
+                    { text: "只关注收益，很少考虑风险", score: 1 },
+                    { text: "知道有风险，但不清楚如何衡量", score: 2 },
+                    { text: "能够识别明显风险，会进行简单评估", score: 3 },
+                    { text: "理解风险收益的权衡关系，能量化分析", score: 4 },
+                    { text: "能够建立完整的风险管理体系并持续优化", score: 5 }
+                ]
+            },
+            {
+                category: "现金流管理 Cash Flow Management",
+                dimension: "cash_flow",
+                question: "您每月储蓄率（Savings Rate）通常维持在什么水平？",
+                options: [
+                    { text: "入不敷出，经常透支", score: 1 },
+                    { text: "收支平衡，几乎没有储蓄", score: 2 },
+                    { text: "能储蓄10%-20%的收入", score: 3 },
+                    { text: "能储蓄20%-40%的收入", score: 4 },
+                    { text: "储蓄率超过40%，并有明确的财务目标", score: 5 }
+                ]
+            },
+            {
+                category: "复利思维 Compound Interest Mindset",
+                dimension: "compound_thinking",
+                question: "您对复利效应（Compound Effect）的理解和应用程度如何？",
+                options: [
+                    { text: "不了解复利的概念", score: 1 },
+                    { text: "听说过复利很重要，但没有实际应用", score: 2 },
+                    { text: "理解复利原理，开始长期投资", score: 3 },
+                    { text: "在多个领域应用复利思维，持续积累", score: 4 },
+                    { text: "深刻理解时间价值，构建了完整的复利体系", score: 5 }
+                ]
+            },
+            {
+                category: "财务规划 Financial Planning",
+                dimension: "financial_planning",
+                question: "您是否制定了明确的财务规划（Financial Planning）？",
+                options: [
+                    { text: "没有任何规划，走一步看一步", score: 1 },
+                    { text: "有模糊的想法，但没有具体计划", score: 2 },
+                    { text: "有短期计划（1年内），但缺乏长期规划", score: 3 },
+                    { text: "有中长期规划（3-5年），定期回顾调整", score: 4 },
+                    { text: "有完整的生命周期财务规划，包含多个阶段目标", score: 5 }
+                ]
+            },
+            {
+                category: "信息获取 Information Acquisition",
+                dimension: "information_literacy",
+                question: "您通过什么渠道学习金融知识和获取投资信息？",
+                options: [
+                    { text: "基本不主动学习，偶尔听朋友说", score: 1 },
+                    { text: "主要通过社交媒体和短视频", score: 2 },
+                    { text: "阅读财经新闻和公众号文章", score: 3 },
+                    { text: "系统学习专业书籍和课程", score: 4 },
+                    { text: "建立了多元信息源，有独立分析和验证能力", score: 5 }
+                ]
+            },
+            {
+                category: "税务优化 Tax Optimization",
+                dimension: "tax_planning",
+                question: "您对税务筹划（Tax Planning）的重视和应用程度如何？",
+                options: [
+                    { text: "从未考虑过税务问题", score: 1 },
+                    { text: "知道需要缴税，但不了解优化方法", score: 2 },
+                    { text: "了解基本税收政策，会使用常见优惠", score: 3 },
+                    { text: "主动进行税务规划，合理利用税收工具", score: 4 },
+                    { text: "有完整的税务优化策略，定期咨询专业人士", score: 5 }
+                ]
+            },
+            {
+                category: "债务管理 Debt Management",
+                dimension: "debt_management",
+                question: "您如何看待和使用债务杠杆（Financial Leverage）？",
+                options: [
+                    { text: "过度借贷，债务负担沉重", score: 1 },
+                    { text: "完全拒绝债务，认为所有借贷都是坏事", score: 2 },
+                    { text: "会使用低息消费贷款，但较为谨慎", score: 3 },
+                    { text: "区分良性债务和不良债务，理性使用杠杆", score: 4 },
+                    { text: "精通债务管理，善用杠杆实现财富增值", score: 5 }
+                ]
+            },
+            {
+                category: "投资心理 Investment Psychology",
+                dimension: "investment_psychology",
+                question: "您对行为金融学（Behavioral Finance）中的认知偏差有多少了解？",
+                options: [
+                    { text: "不了解，投资决策完全凭感觉", score: 1 },
+                    { text: "听说过一些概念，但不清楚如何影响自己", score: 2 },
+                    { text: "了解常见偏差（如损失厌恶），偶尔能识别", score: 3 },
+                    { text: "能够识别并主动避免多数认知偏差", score: 4 },
+                    { text: "深入研究投资心理，建立了系统的决策框架", score: 5 }
+                ]
+            },
+            {
+                category: "财富传承 Wealth Succession",
+                dimension: "wealth_succession",
+                question: "您是否考虑过财富传承（Wealth Succession）的规划？",
+                options: [
+                    { text: "从未考虑过这个问题", score: 1 },
+                    { text: "觉得现在考虑还太早", score: 2 },
+                    { text: "有初步想法，但没有具体安排", score: 3 },
+                    { text: "开始进行基础规划，如保险和遗嘱", score: 4 },
+                    { text: "有完整的传承方案，包括信托等高级工具", score: 5 }
+                ]
+            },
+            {
+                category: "经济周期 Economic Cycle",
+                dimension: "economic_awareness",
+                question: "您对宏观经济周期（Economic Cycle）的理解程度如何？",
+                options: [
+                    { text: "不关注宏观经济，只看眼前收益", score: 1 },
+                    { text: "偶尔关注新闻，但不理解经济周期", score: 2 },
+                    { text: "了解基本的经济周期理论", score: 3 },
+                    { text: "能够判断当前经济阶段并调整策略", score: 4 },
+                    { text: "深入研究经济周期，提前布局资产配置", score: 5 }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let answers = [];
+
+        function initQuiz() {
+            document.getElementById('totalQuestions').textContent = questions.length;
+            renderQuestions();
+            showQuestion(0);
+            updateProgress();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            questions.forEach((q, index) => {
+                const section = document.createElement('div');
+                section.className = 'question-section';
+                section.id = `question-${index}`;
+
+                section.innerHTML = `
+                    <div class="question-category">${q.category}</div>
+                    <h3 class="question-title">${q.question}</h3>
+                    <div class="options">
+                        ${q.options.map((opt, optIndex) => `
+                            <div class="option" onclick="selectOption(${index}, ${optIndex}, ${opt.score})">
+                                <div class="option-radio"></div>
+                                <div class="option-text">${opt.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                container.appendChild(section);
+            });
+        }
+
+        function showQuestion(index) {
+            document.querySelectorAll('.question-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(`question-${index}`).classList.add('active');
+
+            updateButtons();
+            updateProgress();
+        }
+
+        function selectOption(questionIndex, optionIndex, score) {
+            const questionElement = document.getElementById(`question-${questionIndex}`);
+            questionElement.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            questionElement.querySelectorAll('.option')[optionIndex].classList.add('selected');
+
+            answers[questionIndex] = {
+                dimension: questions[questionIndex].dimension,
+                score: score
+            };
+
+            updateButtons();
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = !answers[currentQuestionIndex];
+
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = '查看结果';
+            } else {
+                nextBtn.textContent = '下一题';
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+
+        function calculateDimensionScores() {
+            const dimensionScores = {};
+            const dimensionCounts = {};
+
+            answers.forEach(answer => {
+                if (!dimensionScores[answer.dimension]) {
+                    dimensionScores[answer.dimension] = 0;
+                    dimensionCounts[answer.dimension] = 0;
+                }
+                dimensionScores[answer.dimension] += answer.score;
+                dimensionCounts[answer.dimension]++;
+            });
+
+            const dimensions = {};
+            for (let dim in dimensionScores) {
+                dimensions[dim] = Math.round((dimensionScores[dim] / dimensionCounts[dim]) * 20);
+            }
+
+            return dimensions;
+        }
+
+        function showResults() {
+            document.getElementById('questionsContainer').style.display = 'none';
+            document.getElementById('navigationButtons').style.display = 'none';
+            document.getElementById('progressFill').style.width = '100%';
+
+            const dimensions = calculateDimensionScores();
+            const totalScore = Math.round(answers.reduce((sum, answer) => sum + answer.score, 0) / answers.length * 20);
+
+            setTimeout(() => {
+                document.getElementById('resultSection').classList.add('active');
+                animateScore(totalScore);
+                displayLevel(totalScore);
+                displayDimensions(dimensions);
+            }, 300);
+        }
+
+        function animateScore(score) {
+            const scoreElement = document.getElementById('scoreValue');
+            const circle = document.getElementById('scoreCircle');
+            const circumference = 565.48;
+            const offset = circumference - (score / 100) * circumference;
+
+            let current = 0;
+            const duration = 1500;
+            const increment = score / (duration / 16);
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= score) {
+                    current = score;
+                    clearInterval(timer);
+                }
+                scoreElement.textContent = Math.round(current);
+            }, 16);
+
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+        }
+
+        function displayLevel(score) {
+            const badge = document.getElementById('levelBadge');
+            const description = document.getElementById('resultDescription');
+
+            let level, desc;
+
+            if (score >= 90) {
+                level = '财商大师 Financial Master';
+                desc = '您展现出卓越的财务智慧和专业水平。您不仅掌握了全面的金融知识体系，还能够在实践中灵活运用各种财务工具和策略。您对市场有深刻的洞察，能够把握经济周期的变化，并据此做出前瞻性的决策。建议您可以考虑为他人提供财务指导，或在专业领域深化研究。';
+            } else if (score >= 80) {
+                level = '投资专家 Investment Expert';
+                desc = '您具备扎实的财商基础和丰富的实践经验。您对各类金融产品有清晰的认知，能够制定科学的资产配置方案，并具备良好的风险管理能力。建议继续深化对行为金融学和高级投资策略的研究，进一步提升财富管理的专业水平。';
+            } else if (score >= 70) {
+                level = '理财能手 Financial Competent';
+                desc = '您已经建立了良好的财务习惯和理财意识。您理解基本的投资原理，能够进行合理的资产配置，并开始关注长期财富增长。建议加强对税务筹划、债务管理等专业领域的学习，同时培养更加系统化的投资思维框架。';
+            } else if (score >= 60) {
+                level = '财务进阶者 Financial Learner';
+                desc = '您对个人财务管理有一定认知，开始关注投资和理财。您了解一些基础的金融概念，并尝试进行简单的投资实践。建议系统学习资产配置、风险管理等核心知识，建立更加完善的财务规划体系，避免常见的投资陷阱。';
+            } else if (score >= 40) {
+                level = '财务觉醒者 Financial Beginner';
+                desc = '您开始意识到财务规划的重要性，这是一个很好的开始。目前您的财商知识储备还比较薄弱，建议从基础的记账习惯、储蓄计划开始，逐步学习基本的投资概念。可以通过阅读入门书籍、参加理财课程来提升财商水平。';
+            } else {
+                level = '财务启蒙者 Financial Novice';
+                desc = '您的财务管理意识还需要大幅提升。建议立即开始关注个人财务状况，培养记账习惯，建立应急储备金。重点学习基础的金融知识，了解储蓄、投资、保险等基本概念。记住，提升财商永远不晚，从现在开始行动起来！';
+            }
+
+            badge.textContent = level;
+            description.textContent = desc;
+        }
+
+        function displayDimensions(dimensions) {
+            const container = document.getElementById('dimensionsContainer');
+            const dimensionNames = {
+                financial_knowledge: '财务知识\nFinancial Knowledge',
+                investment_decision: '投资决策\nInvestment Decision',
+                risk_management: '风险管理\nRisk Management',
+                cash_flow: '现金流管理\nCash Flow',
+                compound_thinking: '复利思维\nCompound Thinking',
+                financial_planning: '财务规划\nFinancial Planning',
+                information_literacy: '信息素养\nInformation Literacy',
+                tax_planning: '税务筹划\nTax Planning',
+                debt_management: '债务管理\nDebt Management',
+                investment_psychology: '投资心理\nInvestment Psychology',
+                wealth_succession: '财富传承\nWealth Succession',
+                economic_awareness: '经济意识\nEconomic Awareness'
+            };
+
+            for (let dim in dimensions) {
+                const card = document.createElement('div');
+                card.className = 'dimension-card';
+                card.innerHTML = `
+                    <div class="dimension-title">${dimensionNames[dim].replace('\n', '<br>')}</div>
+                    <div class="dimension-score">${dimensions[dim]}</div>
+                    <div class="dimension-bar">
+                        <div class="dimension-bar-fill" style="width: 0%"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                setTimeout(() => {
+                    card.querySelector('.dimension-bar-fill').style.width = dimensions[dim] + '%';
+                }, 500);
+            }
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
